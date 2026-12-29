@@ -200,10 +200,14 @@ What it stores, in a single SQLite file named `usage.sqlite`:
 
 Log file paths contain the names of your project folders, so treat the file as private if those names are.
 
-| | Mac | Windows |
-|---|---|---|
-| Counts | `~/Library/Application Support/TokenBar` | `%LOCALAPPDATA%\TokenBar` |
-| Settings | `~/Library/Preferences/local.tokenbar.plist` | `HKEY_CURRENT_USER\Software\TokenBar` |
+Where it is kept:
+
+| | Location |
+|---|---|
+| Counts on a Mac | `~/Library/Application Support/TokenBar` |
+| Counts on Windows | `%LOCALAPPDATA%\TokenBar` |
+| Settings on a Mac | `~/Library/Preferences/local.tokenbar.plist` |
+| Settings on Windows | `HKEY_CURRENT_USER\Software\TokenBar` |
 
 ## Troubleshooting
 
@@ -219,7 +223,7 @@ Log file paths contain the names of your project folders, so treat the file as p
 
 **A reset time is wrong.** If it says *Estimated*, see [how good the estimate is](#how-good-is-the-claude-estimate). If it does not, please [open an issue](https://github.com/jongsu-king/tokenbar/issues).
 
-**Start over.** Quit TokenBar, delete the Counts folder listed under [Privacy](#privacy), and open it again. It reads all logs from the beginning. Counts from logs that have since been deleted are lost.
+**Start over.** Quit TokenBar, delete the counts folder listed under [Privacy](#privacy), and open it again. It reads all logs from the beginning. Counts from logs that have since been deleted are lost.
 
 ## Questions
 
