@@ -1,0 +1,77 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: mac/build.sh
+      - run: tests/check.sh mac/build/TokenBar.app/Contents/MacOS/TokenBar
+      - name: Make the disk image
+        run: |
+          mkdir -p dmg out
+          ditto mac/build/TokenBar.app dmg/TokenBar.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname TokenBar -srcfolder dmg -format UDZO out/TokenBar-mac.dmg
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: out }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet build windows -c Release -o build
+      - run: tests/check.sh build/TokenBar.exe
+      - name: Draw the window and the tray icon
+        run: |
+          mkdir -p shots out
+          now=$(cat tests/now.txt)
+          build/TokenBar.exe --render shots/light.png --home tests/home --now $now
+          build/TokenBar.exe --render shots/dark.png --home tests/home --now $now --dark
+          build/TokenBar.exe --render-icon shots/icons.png
+          cp build/TokenBar.exe out/TokenBar-windows.exe
+      - name: Run the app
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse tests/home/.claude $HOME/.claude
+          Copy-Item -Recurse tests/home/.codex $HOME/.codex
+          # Only the exe, as people download it.
+          $p = Start-Process out/TokenBar-windows.exe -PassThru
+          Start-Sleep 8
+          if ($p.HasExited) { throw "TokenBar quit with code $($p.ExitCode)" }
+          $db = "$env:LOCALAPPDATA/TokenBar/usage.sqlite"
+          if (-not (Test-Path $db)) { throw "nothing was counted" }
+          python -c "import sqlite3,sys; n=sqlite3.connect(sys.argv[1]).execute('select count(*) from usage').fetchone()[0]; print(n,'responses'); assert n==11" $db
+          # A new line in a log must show up without a restart.
+          $line = (Get-Content $HOME/.claude/projects/demo/main.jsonl -TotalCount 2)[1] -replace 'msg_today1','msg_added'
+          [IO.File]::WriteAllText("$HOME/.claude/projects/demo/new.jsonl", "$line`n")
+          Start-Sleep 8
+          python -c "import sqlite3,sys; n=sqlite3.connect(sys.argv[1]).execute('select count(*) from usage').fetchone()[0]; print(n,'responses'); assert n==12" $db
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: out }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-shots, path: shots }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files }
+      - run: |
+          cd files && mkdir up && mv mac/* windows/* up/ && cd up && sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "TokenBar $GITHUB_REF_NAME" --generate-notes *
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,3 @@
+{"type":"turn_context","timestamp":"2026-11-20T12:00:00.000Z","payload":{"model":"gpt-6-astra"}}
+{"type":"token_usage_record","timestamp":"2026-11-20T12:00:00.000Z","payload":{"response_id":"resp_old","usage":{"input_tokens":4190000,"cached_input_tokens":4100000,"cache_write_input_tokens":0,"output_tokens":11000,"total_tokens":4201000}}}
+{"type":"event_msg","timestamp":"2026-11-20T12:00:00.000Z","payload":{"type":"token_count","info":null,"rate_limits":{"limit_id":"codex","primary":{"used_percent":80,"window_minutes":300,"resets_at":1795176000},"secondary":{"used_percent":60,"window_minutes":10080,"resets_at":1795608000}}}}

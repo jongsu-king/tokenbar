@@ -1,0 +1,4 @@
+mac/build/
+windows/bin/
+windows/obj/
+.DS_Store

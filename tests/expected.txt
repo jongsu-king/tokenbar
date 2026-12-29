@@ -1,0 +1,24 @@
+today claude claude-haiku-5-5 5200 9000 90000 640000
+today claude claude-opus-5-6 2900 107000 1010000 33400000
+today claude claude-sonnet-5-6 2100 18000 160000 3900000
+today codex gpt-6.3-astra 69000 14300 0 4600000
+week claude claude-haiku-5-5 5200 9000 90000 640000
+week claude claude-opus-5-5 4000 160000 1900000 61000000
+week claude claude-opus-5-6 2900 107000 1010000 33400000
+week claude claude-sonnet-5-6 2100 18000 160000 3900000
+week codex gpt-6.3-astra 69000 14300 0 4600000
+month claude claude-haiku-5-5 5200 9000 90000 640000
+month claude claude-opus-5-5 8000 320000 3800000 122000000
+month claude claude-opus-5-6 2900 107000 1010000 33400000
+month claude claude-sonnet-5-6 2100 18000 160000 3900000
+month codex gpt-6.3-astra 69000 14300 0 4600000
+all claude claude-haiku-5-5 5200 9000 90000 640000
+all claude claude-opus-5-5 12000 480000 5700000 183000000
+all claude claude-opus-5-6 2900 107000 1010000 33400000
+all claude claude-sonnet-5-6 2100 18000 160000 3900000
+all codex gpt-6-astra 90000 11000 0 4100000
+all codex gpt-6.3-astra 69000 14300 0 4600000
+limit claude 5-hour 1797343200 - estimated
+limit claude weekly 1797692400 - estimated
+limit codex 5-hour 1797348960 15 reported
+limit codex weekly 1797782400 5 reported
