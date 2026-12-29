@@ -10,7 +10,7 @@ if [[ ! -f build/AppIcon.icns ]]; then
   iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns
 fi
 cp build/AppIcon.icns "$APP/Contents/Resources/"
-rm -f build/TokenBar-*
+rm -f build/TokenBar-{arm64,x86_64}
 for arch in arm64 x86_64; do
   swiftc -O -swift-version 5 -target $arch-apple-macos14.0 -lsqlite3 Sources/*.swift -o build/TokenBar-$arch &
 done

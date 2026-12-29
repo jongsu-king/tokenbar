@@ -16,6 +16,7 @@ namespace TokenBar
         public double? Progress;
         public string Problem;
         public bool Ready;
+        public readonly bool FirstRun;
         readonly bool saved;
 
         Period period = Period.Today;
@@ -27,7 +28,7 @@ namespace TokenBar
             if (!saved) return;
             using (var key = Registry.CurrentUser.OpenSubKey(SettingsKey))
             {
-                if (key == null) return;
+                if (key == null) { FirstRun = true; Registry.CurrentUser.CreateSubKey(SettingsKey).Dispose(); return; }
                 Enum.TryParse(key.GetValue("Period") as string ?? "Today", out period);
                 cacheRead = !(key.GetValue("CountCacheReads") is int a) || a != 0;
                 codex = !(key.GetValue("CountCodex") is int b) || b != 0;

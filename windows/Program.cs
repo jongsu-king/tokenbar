@@ -28,17 +28,30 @@ namespace TokenBar
             //   --dump <DB> [--home <folder>] [--now <unix time>]
             //   --render <PNG> --home <folder> [--now <unix time>] [--dark]
             //   --render-icon <PNG>
+            //   --start-with-windows on|off|status
             var home = Option("--home") ?? UsageStore.DefaultHome;
             var now = Option("--now") is string s ? DateTimeOffset.FromUnixTimeSeconds(long.Parse(s)) : DateTimeOffset.Now;
             if (Option("--dump") is string db) { Dump(db, home, now); return 0; }
             if (Option("--render") is string png) { Render(png, home, now, args.Contains("--dark")); return 0; }
             if (Option("--render-icon") is string icons) { TrayIcon.RenderSamples(icons); return 0; }
 
-            using (new Mutex(true, "TokenBar.SingleInstance", out bool first))
+            if (Option("--start-with-windows") is string start)
             {
-                if (!first) return 0;
+                if (start != "status") State.StartsWithWindows = start == "on";
+                Console.WriteLine(State.StartsWithWindows ? "on" : "off");
+                return 0;
+            }
+
+            // Starting the app again opens the window of the copy that is already running.
+            using (var open = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\TokenBar.Open", out bool first))
+            {
+                if (!first) { open.Set(); return 0; }
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                using (new Tray(app)) app.Run();
+                using (var tray = new Tray(app))
+                {
+                    ThreadPool.RegisterWaitForSingleObject(open, (o, timedOut) => app.Dispatcher.BeginInvoke(new Action(tray.Open)), null, -1, false);
+                    app.Run();
+                }
             }
             return 0;
         }
@@ -245,8 +258,7 @@ namespace TokenBar
             {
                 // Clicking the icon while the window is open first closes it by taking the focus away.
                 if (e.Button != Forms.MouseButtons.Left || (DateTime.Now - flyout.Hidden).TotalMilliseconds < 300) return;
-                Refresh();
-                flyout.Open();
+                Open();
             };
             menu.Closed += (s, e) => app.Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -272,7 +284,15 @@ namespace TokenBar
                 watchers.Add(w);
             }
             SystemEvents.UserPreferenceChanged += ThemeChanged;
-            app.Dispatcher.BeginInvoke(new Action(Refresh)); // once the message loop runs, so results come back to this thread
+            // Wait for the message loop, so that results come back to this thread. Windows hides new tray icons,
+            // so the first run also opens the window to show that the app is there.
+            app.Dispatcher.BeginInvoke(new Action(() => { if (state.FirstRun) Open(); else Refresh(); }));
+        }
+
+        public void Open()
+        {
+            Refresh();
+            flyout.Open();
         }
 
         void ThemeChanged(object sender, UserPreferenceChangedEventArgs e) => app.Dispatcher.BeginInvoke(new Action(Changed));

@@ -21,7 +21,7 @@ Download from [Releases](../../releases/latest).
 
 **Mac** (macOS 14 or later): open `TokenBar-mac.dmg` and drag TokenBar to Applications. The app is not notarized by Apple, so the first time macOS blocks it: open System Settings > Privacy & Security and choose Open Anyway. To start it with your Mac, turn on Settings > Open at login.
 
-**Windows** (10 or 11): run `TokenBar-windows.exe`. There is nothing to install. The exe is not signed, so SmartScreen may ask: choose More info > Run anyway. Windows hides new tray icons behind the ^ arrow; drag the number onto the taskbar to keep it in view. To start it with your PC, turn on Settings > Start with Windows.
+**Windows** (10 or 11): run `TokenBar-windows.exe`. There is nothing to install. The exe is not signed, so SmartScreen may ask: choose More info > Run anyway. Windows hides new tray icons behind the ^ arrow; drag the number onto the taskbar to keep it in view. Running the exe again opens the window. To start it with your PC, turn on Settings > Start with Windows.
 
 ## What it counts
 

@@ -30,6 +30,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.start()
     }
 
+    /// Opening the app again shows the window, in case the number is hidden behind the notch.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !popover.isShown { toggle() }
+        return false
+    }
+
     private func updateTitle() {
         let n = model.total(model.period)
         let title = !model.ready && n == 0 ? "Counting tokens" : "\(model.style.format(n)) tokens"
